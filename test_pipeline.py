@@ -113,6 +113,10 @@ class ArabicTest(unittest.TestCase):
                          'نسخة معدّلة من Spotify. تشتغل على SideStore.')
         self.assertIsNone(auto_translate('A beautiful app to track your habits every day.'))
         self.assertEqual(translate_feature('RyukGram'), 'RyukGram')
+        self.assertEqual(auto_translate('An IPA file is the installation package format used for iOS devices, allowing users to manually install ap'), '')
+        self.assertEqual(auto_translate('An IPA file is the iOS application package format used to manually install apps on iPhone and iPad devices'), '')
+        self.assertIsNone(auto_translate('Full app description here. App that helps you find gas stations near you with the cheapest prices'))
+        self.assertEqual(auto_translate('Full app description here. This works with sidestore!'), 'تشتغل على SideStore.')
 
 
 class MirrorTest(unittest.TestCase):
