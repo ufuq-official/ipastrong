@@ -137,7 +137,7 @@ function buildPanelCard(a) {
     const ul = make('ul'); p.feats.forEach(x => { const li = make('li'); li.dir = 'auto'; li.append(icon('check'), make('span', '', x)); ul.append(li); }); f.append(ul); pi.append(f);
   }
   const tags = make('div', 'ptags');
-  ['بدون جلبريك', 'يشتغل على iOS الحديث', a.category === 'games' ? 'تحديثات مستمرة' : 'نسخة معدّلة'].forEach(t => tags.append(make('span', '', t)));
+  ['بدون جلبريك', 'يعمل على أحدث إصدارات iOS', a.category === 'games' ? 'تحديثات مستمرة' : 'نسخة معدّلة'].forEach(t => tags.append(make('span', '', t)));
   pi.append(tags);
   if (p.rest && p.rest.length > 4) { const d = make('div', 'pdesc', p.rest); d.dir = 'auto'; pi.append(d); }
   // الأزرار
@@ -150,12 +150,12 @@ function buildPanelCard(a) {
   act.append(req, cName, share);
   if (a.downloadURL) {
     const cl = make('button', 'btn soft'); cl.type = 'button'; cl.append(icon('copy'), make('span', '', 'نسخ رابط IPA'));
-    cl.onclick = async () => { try { await copyText(a.downloadURL); toast('تم نسخ رابط IPA المباشر', 'ok'); } catch { toast('تعذّر النسخ. حاول مرة ثانية.', 'err'); } };
+    cl.onclick = async () => { try { await copyText(a.downloadURL); toast('تم نسخ رابط IPA المباشر', 'ok'); } catch { toast('تعذّر النسخ. أعد المحاولة.', 'err'); } };
     const dl = make('a', 'btn soft'); dl.href = a.downloadURL; dl.target = '_blank'; dl.rel = 'noopener'; dl.append(icon('down'), make('span', '', 'تنزيل IPA'));
     const sg = make('a', 'btn soft'); sg.href = './signer.html?' + new URLSearchParams({ bundleId: a.bundleIdentifier || '', version: a.version || '1.0', title: a.name || '', ipaUrl: a.downloadURL, icon: a.icon.startsWith('http') ? a.icon : '' }); sg.append(icon('shield'), make('span', '', 'وقّع بشهادتك'));
     act.append(cl, dl, sg);
   }
-  pi.append(act, make('p', 'pnote', 'طلب التثبيت يفتح قناة المتجر على تيليگرام.'));
+  pi.append(act, make('p', 'pnote', 'يفتح طلب التثبيت قناة المتجر على تيليجرام.'));
   card.append(pv, pi);
   return card;
 }
@@ -324,7 +324,7 @@ function renderApps(append) {
   const start = append ? grid.querySelectorAll('.app').length : 0;
   filtered.slice(start, shown).forEach(a => frag.append(appCard(a, q)));
   if (!filtered.length) {
-    const empty = make('div', 'empty'); empty.append(icon('search'), make('strong', '', 'ما لكينا نتائج'), make('span', '', 'جرّب اسم ثاني أو اختار قسم الكل.'));
+    const empty = make('div', 'empty'); empty.append(icon('search'), make('strong', '', 'لا توجد نتائج'), make('span', '', 'جرّب اسمًا آخر أو اختر قسم «الكل».'));
     if (q || category !== 'all') { const r = make('button', 'btn', 'عرض كل المكتبة'); r.type = 'button'; r.onclick = resetFilters; empty.append(r); }
     frag.append(empty);
   }
@@ -372,10 +372,10 @@ async function loadApps(manual) {
   try { const r = await fetch('./ipastrong.json', { cache: 'no-cache', signal: ctl.signal }); if (!r.ok) throw Error('HTTP ' + r.status); const d = await r.json(); const list = Array.isArray(d) ? d : d.apps; if (!Array.isArray(list) || !list.length) throw Error('Empty'); data = list; } catch { } finally { clearTimeout(to); }
   if (!data) {
     grid.replaceChildren();
-    const empty = make('div', 'empty'); empty.append(icon('alert'), make('strong', '', 'تعذّر تحميل المكتبة'), make('span', '', 'تحقق من اتصالك وحاول مرة ثانية.'));
+    const empty = make('div', 'empty'); empty.append(icon('alert'), make('strong', '', 'تعذّر تحميل المكتبة'), make('span', '', 'تحقّق من اتصالك وأعد المحاولة.'));
     const retry = make('button', 'btn'); retry.type = 'button'; retry.append(icon('refresh'), make('span', '', 'إعادة المحاولة')); retry.onclick = () => loadApps(true); empty.append(retry);
     grid.append(empty); grid.setAttribute('aria-busy', 'false'); $('results').textContent = 'المكتبة غير متاحة حاليًا';
-    if (manual) toast('ما كدرنا نوصل للمكتبة. حاول مرة ثانية.', 'err');
+    if (manual) toast('تعذّر الوصول إلى المكتبة. أعد المحاولة.', 'err');
     return;
   }
   apps = data.map(normalize); category = 'all'; renderCategories(); filterApps(); buildStats(); buildFeatured(); applyHash();

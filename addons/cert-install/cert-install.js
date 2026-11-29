@@ -92,13 +92,13 @@
     const note = section.querySelector('.ci-down');
     note.hidden = !down;
     note.firstChild.textContent = 'خيارات متوقفة حالياً ومخفية: ' + down + ' ';
-    if (!visible.length) grid.append(el('p', 'ci-empty', q && !match.length ? 'ما لكينا تطبيق بهذا الاسم.' : 'لا يوجد خيار تثبيت متاح حالياً.'));
+    if (!visible.length) grid.append(el('p', 'ci-empty', q && !match.length ? 'لا يوجد تطبيق بهذا الاسم.' : 'لا يوجد خيار تثبيت متاح حالياً.'));
   }
 
   function build() {
     section = el('section', 'wrap ci'); section.id = 'direct-install'; section.setAttribute('aria-labelledby', 'ciTitle');
     const h = el('h2', '', 'التثبيت المباشر'); h.id = 'ciTitle';
-    section.append(h, el('p', 'ci-lead', 'اختار التطبيق واضغط تثبيت من Safari على iPhone أو iPad. فحص الموقع يتأكد من الروابط فقط، ولا يضمن أن Apple لم تُلغِ الشهادة أو أن جهازك مشمول بها.'));
+    section.append(h, el('p', 'ci-lead', 'اختر التطبيق واضغط «تثبيت» من Safari على iPhone أو iPad.'));
     if (inApp) section.append(el('p', 'ci-warn', 'يبدو أنك داخل متصفح غير Safari. افتح الموقع في Safari حتى يعمل التثبيت.'));
     search = el('input', 'ci-search'); search.type = 'search'; search.placeholder = 'ابحث ضمن تطبيقات التثبيت المباشر…'; search.setAttribute('aria-label', search.placeholder); search.oninput = render;
     status = el('p', 'ci-status'); status.setAttribute('role', 'status');
