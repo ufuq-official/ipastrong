@@ -30,6 +30,12 @@ window.__motion.ready=ld(g+'gsap.min.js').then(function(){return Promise.all([ld
 setTimeout(function(){d.classList.remove('pre')},3000);
 })();
 </script>
+<script>
+/* المقدمة ثلاثية الأبعاد: تتفعّل فقط مع WebGL وبدون "تقليل الحركة". إذا ما اشتغلت خلال 9 ثواني يرجع الـhero العادي. */
+(function(){try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;var c=document.createElement('canvas');if(!(c.getContext('webgl2')||c.getContext('webgl')))return;}catch(e){return}
+var d=document.documentElement;d.classList.add('x3d-pre');setTimeout(function(){if(!window.__x3dOk)d.classList.remove('x3d-pre')},9000);})();
+</script>
+<link rel="stylesheet" href="./addons/x3d/x3d.css">
 <!-- الخطوط لا تحجب العرض: تُحمَّل بشكل غير متزامن مع خط بديل جاهز -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@500;600;700&display=swap"></noscript>
@@ -566,6 +572,66 @@ html.journey-on .ft-tile:not(.on) .ft-ic{opacity:0}
 </header>
 
 <main>
+<section class="x3d" id="x3d" aria-label="IPA Strong — مقدمة">
+  <div class="x3d-stage">
+    <div class="x3d-bg" aria-hidden="true"></div>
+    <div class="x3d-grain" aria-hidden="true"></div>
+    <p class="x3d-word latin" data-x="word1" aria-hidden="true">strong</p>
+    <p class="x3d-word games" data-x="word2" aria-hidden="true">ألعاب</p>
+    <p class="x3d-word social" data-x="word3" aria-hidden="true">تواصل</p>
+    <canvas class="x3d-canvas" aria-hidden="true"></canvas>
+    <div class="x3d-ui">
+      <div class="x3d-hint" data-x="hint" style="--o:1">مرّر للأسفل<i></i></div>
+      <div class="x3d-brand" data-x="brand">
+        <span class="x3d-kick">IPA STRONG · مكتبة الآيفون</span>
+        <h1>نسختك المفضّلة،<br>بمكان واحد.</h1>
+        <p>تطبيقات، ألعاب، ونسخ بلس بمميزات إضافية. موقّعة وجاهزة للتثبيت على جهازك.</p>
+      </div>
+      <div class="x3d-meta" data-x="meta">
+        <div><b data-count>+5000</b><span>تطبيق ونسخة</span></div>
+        <div><b data-games>+1400</b><span>لعبة</span></div>
+        <div><b>10</b><span>أشهر ضمان</span></div>
+      </div>
+      <article class="x3d-card" data-x="card">
+        <header><img src="./assets/app-icons/37e449a3424d1d566a4ff979.png" alt="" width="56" height="56"><div><b>WhatsApp Gold</b><span>نسخة بلس · التواصل</span></div></header>
+        <ul><li><b>✓</b>موقّع</li><li><b>iOS 15+</b>التوافق</li><li><b>بلس</b>المميزات</li></ul>
+        <div class="x3d-tags"><span>إخفاء الظهور</span><span>ثيمات</span><span>حفظ الحالات</span></div>
+        <a class="x3d-btn" href="#library">تصفّح المكتبة <em>←</em></a>
+      </article>
+      <span class="x3d-num" data-x="num2" style="--tone:#d8202f">01 / GAMES</span>
+      <div class="x3d-scene" data-x="games" style="--tone:#d8202f">
+        <span class="x3d-kick">قسم الألعاب</span>
+        <h2>ألعابك، بمميزات إضافية.</h2>
+        <p>ببجي، بلياردو، سب واي وغيرها. نسخ محدّثة باستمرار تنزل على جهازك مباشرةً.</p>
+        <a class="x3d-btn" href="#library">تصفّح الألعاب <em>←</em></a>
+      </div>
+      <span class="x3d-num" data-x="num3" style="--tone:#0a8f78">02 / SOCIAL</span>
+      <div class="x3d-scene" data-x="social" style="--tone:#0a8f78">
+        <span class="x3d-kick">التواصل والترفيه</span>
+        <h2>نسخ بلس لتطبيقاتك اليومية.</h2>
+        <p>واتساب، تيليگرام، أفلام ومسلسلات. كلها بنسخ معدّلة وتشتغل جنب الأصلية.</p>
+        <a class="x3d-btn" href="#library">شوف النسخ <em>←</em></a>
+      </div>
+      <div class="x3d-bag" data-x="bag">
+        <span class="x3d-kick">الباقات · شهادة سنوية</span>
+        <h2>كلشي<br>بباقتك.</h2>
+        <p>شهادة سنة كاملة، ضمان لحد 10 أشهر، والمكتبة كلها بين إيدك.</p>
+        <div class="row"><a class="x3d-btn" href="#packages">اختار باقتك <em>←</em></a><a class="x3d-btn alt" href="#library">تصفّح المكتبة</a></div>
+      </div>
+      <div class="x3d-receipt" data-x="receipt" aria-hidden="true">
+        <h4>IPA STRONG</h4><small>إيصال اشتراك</small>
+        <div class="ln"><span>شهادة سنوية</span><span>×1</span></div>
+        <div class="ln"><span>ضمان 6 أشهر</span><span>✓</span></div>
+        <div class="ln"><span>المكتبة كاملة</span><span>✓</span></div>
+        <div class="ln tot"><span>المجموع</span><span>20,000 د.ع</span></div>
+        <span class="stamp">مفعّل</span>
+        <div class="bars"></div>
+      </div>
+    </div>
+    <div class="x3d-progress" aria-hidden="true"></div>
+  </div>
+</section>
+
 <section class="hero">
   <div class="hero-frame" aria-hidden="true"></div>
   <div class="hero-orbs" aria-hidden="true"><i class="orb a"></i><i class="orb b"></i><i class="hero-spot"></i></div>
@@ -856,15 +922,17 @@ const Journey=(()=>{
     if(!on)return;
     vw=innerWidth;vh=innerHeight;const y=scrollY;
     const b=document.querySelector('.mosaic-wrap').getBoundingClientRect();
-    m.ax=b.left+b.width/2;m.ay=b.top+y+b.height/2;m.aw=b.width;m.ah=b.height;
     const r=sc.getBoundingClientRect();m.s1=r.top+y;m.s2=m.s1+r.height-vh;m.L=Math.max(1,m.s2-m.s1);
+    /* مع المقدمة ثلاثية الأبعاد الـhero مخفي: الأيقونات تطلع من نص الشاشة بعد نهاية المقدمة */
+    if(b.width){m.ax=b.left+b.width/2;m.ay=b.top+y+b.height/2;m.aw=b.width;m.ah=b.height;m.q0=m.s1*.12}
+    else{m.ax=vw/2;m.ay=m.s1-vh*.45;m.aw=Math.min(vw*.8,520);m.ah=vh*.5;m.q0=Math.max(0,m.s1-vh*1.1)}
     tiles=[...document.querySelectorAll('#ftGrid .ft-tile')];m.t=[];
     tiles.forEach((t,j)=>{const q=t.querySelector('.ft-ic').getBoundingClientRect();m.t[j]=q.width?{x:q.left+q.width/2,y:q.top+y+q.height/2,s:q.width}:null});
     update();
   }
   function update(){
     tk=false;if(!on)return;const y=scrollY;
-    const q1=sstep(m.s1*.12,m.s1+m.L*.35,y);
+    const q1=sstep(m.q0,m.s1+m.L*.35,y);
     const cv=sstep(m.s1+m.L*.32,m.s1+m.L*.5,y)*(1-sstep(m.s1+m.L*.8,m.s1+m.L*.95,y));
     const q2=sstep(m.s1+m.L*.88,m.s2+vh*.9,y);
     const tx=sstep(m.s1-vh*.55,m.s1+m.L*.18,y);
@@ -1239,5 +1307,6 @@ loadApps();
 </script>
 <link rel="stylesheet" href="./addons/cert-install/cert-install.css">
 <script src="./addons/cert-install/cert-install.js" defer></script>
+<script type="module" src="./addons/x3d/x3d.js"></script>
 </body>
 </html>
