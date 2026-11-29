@@ -137,13 +137,28 @@
     }).observe(dialog, { attributes: true, attributeFilter: ['open'] });
   }
 
+  /* الواجهة الجديدة: بطاقة المميزات تنفتح بمكان التطبيق وترسل حدث ipas:details */
+  function hookPanel() {
+    document.addEventListener('ipas:details', e => {
+      const app = e.detail && e.detail.app, box = e.detail && e.detail.actions;
+      if (!app || !box) return;
+      box.querySelectorAll('.ci-in-dialog').forEach(n => n.remove());
+      const url = norm(app.downloadURL);
+      if (!url) return;
+      for (const item of items.filter(i => i.state === 'ok' && i.catalog === url).reverse()) {
+        const a = installLink(item, 'تثبيت مباشر — ' + (item.cert.label || item.cert.id));
+        a.classList.add('ci-in-dialog', 'btn'); box.prepend(a);
+      }
+    });
+  }
+
   async function start() {
     try {
       const r = await fetch('./certs/registry.json', { cache: 'no-cache' });
       if (!r.ok) return;
       items = collect(await r.json());
       if (!items.length) return;
-      build(); hookDialog(); render();
+      build(); hookDialog(); hookPanel(); render();
       await checkAll(items);
     } catch (err) { console.warn('IPA Strong: direct install unavailable', err); }
   }

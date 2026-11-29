@@ -349,8 +349,8 @@ const win = (p, a, b, c, d) => seg(p, a, b) * (1 - seg(p, c, d));
 const countEl = document.getElementById('heroCount'), gamesEl = document.getElementById('heroGames');
 const mCount = section.querySelector('[data-count]'), mGames = section.querySelector('[data-games]');
 function syncStats() {
-  if (countEl && mCount && /\d/.test(countEl.textContent)) mCount.textContent = countEl.textContent;
-  if (gamesEl && mGames && /\d/.test(gamesEl.textContent)) mGames.textContent = gamesEl.textContent;
+  if (countEl && mCount && /[0-9٠-٩]/.test(countEl.textContent)) mCount.textContent = countEl.textContent;
+  if (gamesEl && mGames && /[0-9٠-٩]/.test(gamesEl.textContent)) mGames.textContent = gamesEl.textContent;
 }
 if (countEl) new MutationObserver(syncStats).observe(countEl, { childList: true, characterData: true, subtree: true });
 if (gamesEl) new MutationObserver(syncStats).observe(gamesEl, { childList: true, characterData: true, subtree: true });
