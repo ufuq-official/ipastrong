@@ -140,6 +140,18 @@ class BlockingTest(unittest.TestCase):
         self.assertTrue(is_blocked(app('X', url='https://cdn.fastsign.dev/x.ipa')))
         self.assertFalse(is_blocked(app('Scarlet', bundle='com.scarlet.app')))
 
+    def test_official_only_tweak(self):
+        import blocked_apps
+        with patch.dict(blocked_apps.OFFICIAL_ONLY, {'ryukgram': 'source.ryuksign.com'}, clear=True):
+            official = app('RyukGram', url='https://source.ryuksign.com/ipas/a.ipa', bundle='com.burbn.instagram')
+            self.assertFalse(is_blocked(official))
+            self.assertTrue(is_blocked(dict(official, _expandedSocial=True)))  # older release
+            self.assertTrue(is_blocked(app('Ryukgram (Hacked)', url='https://other.example/x.ipa', bundle='com.burbn.instagram')))
+            self.assertTrue(is_blocked(app('Instagram', url='https://github.com/a/b/Instagram_454.0.0_RyukGram_x.ipa', bundle='com.burbn.instagram')))
+            self.assertTrue(is_blocked(app('Instagram', url='https://proxy-files.thuthuatjb.com/apps?=a/b/Instagram_454.0.0_RyukGram_x.ipa', bundle='com.burbn.instagram')))
+            self.assertFalse(is_blocked(app('Instagram', url='https://github.com/a/b/Instagram_454.0.0_Premium.ipa', bundle='com.burbn.instagram')))
+            self.assertFalse(is_blocked(app('RyukSign', url='https://dl.example/ryuksign-v3.0', bundle='com.ryuk.sign')))
+
 
 class ClientCheckTest(unittest.TestCase):
     def test_valid_source(self):

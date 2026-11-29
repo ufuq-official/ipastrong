@@ -15,6 +15,9 @@ BLOCKED_HOSTS = tuple(h.casefold() for h in _CONFIG.get('blockedHosts', ['fastsi
 BLOCKED_BUNDLES = {b.casefold() for b in _CONFIG.get('blockedBundles', [])}
 BLOCKED_PREFIXES = tuple(b.casefold() for b in _CONFIG.get('blockedBundlePrefixes', []))
 BLOCKED_NAMES = {n.casefold() for n in _CONFIG.get('blockedNames', [])}
+# Tweaks the owner wants only from their official source, latest release only:
+# {"ryukgram": "source.ryuksign.com"} drops every other copy and older expanded releases.
+OFFICIAL_ONLY = {k.casefold(): v.casefold() for k, v in _CONFIG.get('officialOnly', {}).items()}
 
 # FastSign: removed entirely by the owner (credits/ads inside its builds).
 FASTSIGN = re.compile(r'fastsign\.dev', re.I)
@@ -58,7 +61,21 @@ def is_marked_dead(app):
     return bool(DEAD_MARK.search(str(app.get('localizedDescription') or '')))
 
 
+def is_unofficial_copy(app):
+    if not OFFICIAL_ONLY:
+        return False
+    url = str(app.get('downloadURL') or '')
+    label = (str(app.get('name', '')) + ' ' + unquote(url).rsplit('/', 1)[-1]).casefold()  # proxies keep the file name in the query
+    host = urlsplit(url).netloc.casefold()
+    for tweak, official in OFFICIAL_ONLY.items():
+        if tweak in re.sub(r'[\s_\-]', '', label):
+            return host != official or bool(app.get('_expandedSocial'))
+    return False
+
+
 def is_blocked(app):
+    if is_unofficial_copy(app):
+        return True
     if is_fastsign(app) or is_foreign_host(app) or is_competitor_store(app) or is_marked_dead(app):
         return True
     bundle = str(app.get('bundleIdentifier', '')).casefold()
