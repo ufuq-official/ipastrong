@@ -189,6 +189,8 @@ TEMPLATES = [
     _T(r'「✓𝐏𝐀𝐈𝐃 𝐀𝐏𝐏」', 'تطبيق مدفوع بالمتجر الرسمي — هنا مجاني. '),
     _T(r'\bStatus:\s*[✅❌⭐🌟🔥]+', ''),
     _T(r'\bYou can read more about it here:?\s*\S+', ''),
+    _T(r'\bAn IPA file is the (?:iOS )?(?:installation|application)(?: package)? (?:package )?format[^.\n]*\.?', ''),
+    _T(r'\bFull app description here\.?', ''),
     _T(r'\bThis mod was created by [^.!\n]+[.!]*', ''),
     _T(r'\b(?:This was )?cracked by [^.!\n]+?(?:\([^)]*\))?(?:[.!]+|$)', ''),
     _T(r'\bMade by [^.!\n]+ on github!?', ''),
