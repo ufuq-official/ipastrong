@@ -1,15 +1,14 @@
 {
   "checked": 400,
   "outcomes": {
-    "missing": 12,
-    "ok": 387,
-    "temporary": 1
+    "ok": 385,
+    "missing": 15
   },
   "repaired": [],
   "unresolved": [],
-  "date": "2026-11-28T20:04:12.083881+00:00",
+  "date": "2026-11-29T07:29:33.771344+00:00",
   "inputApps": 5528,
-  "outputApps": 5528,
+  "outputApps": 5550,
   "preservedApps": 46,
   "recoveredPublishedSource": false,
   "removedApps": 5,
@@ -21,12 +20,12 @@
     "sources": [
       {
         "source": "https://repository.apptesters.org",
-        "apps": 10492,
+        "apps": 10497,
         "error": null
       },
       {
         "source": "https://ipa.cypwn.xyz/cypwn.json",
-        "apps": 210,
+        "apps": 209,
         "error": null
       },
       {
@@ -66,7 +65,7 @@
       },
       {
         "source": "https://apps.nabzclan.vip/repos/altstore.php",
-        "apps": 222,
+        "apps": 239,
         "error": null
       },
       {
@@ -180,8 +179,8 @@
         "error": null
       }
     ],
-    "inputRecords": 25741,
-    "outputApps": 6370,
+    "inputRecords": 25762,
+    "outputApps": 6388,
     "rejectedRecords": 202
   },
   "deduplication": {
@@ -448,7 +447,7 @@
       }
     ],
     "mirrors": {
-      "removedMirrors": 837
+      "removedMirrors": 833
     }
   },
   "blockedFamilies": {
