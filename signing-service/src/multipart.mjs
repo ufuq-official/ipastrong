@@ -10,7 +10,7 @@ export function parseMultipart(body, contentType) {
     pieces.push({ at: idx });
     start = idx + marker.length;
   }
-  const fields = {}; const files = {};
+  const fields = {}; const files = {}; const lists = {};
   for (let i = 0; i < pieces.length - 1; i++) {
     let s = pieces[i].at + marker.length;
     const e = pieces[i + 1].at;
@@ -28,8 +28,9 @@ export function parseMultipart(body, contentType) {
     const name = /name="([^"]*)"/.exec(disp)?.[1];
     const filename = /filename="([^"]*)"/.exec(disp)?.[1];
     if (name === undefined) continue;
-    if (filename !== undefined) files[name] = { filename, data: content };
+    if (filename !== undefined) { const f = { filename, data: content }; if (!files[name]) files[name] = f; (lists[name] ||= []).push(f); }
     else fields[name] = content.toString('utf8');
   }
-  return { fields, files };
+  /* lists: كل الملفات بنفس الاسم (مثلاً عدة dylib) */
+  return { fields, files, lists };
 }
