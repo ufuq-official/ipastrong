@@ -3,15 +3,15 @@
   "outcomes": {},
   "repaired": [],
   "unresolved": [],
-  "date": "2026-11-29T15:04:05.298393+00:00",
-  "inputApps": 5085,
-  "outputApps": 5084,
+  "date": "2026-11-29T15:21:08.282193+00:00",
+  "inputApps": 5084,
+  "outputApps": 5078,
   "preservedApps": 0,
   "recoveredPublishedSource": false,
-  "removedApps": 1,
+  "removedApps": 6,
   "catalogPolicy": {
-    "removedApps": 1,
-    "removedVersions": 0
+    "removedApps": 6,
+    "removedVersions": 1
   },
   "upstream": {
     "mode": "audit-only"
