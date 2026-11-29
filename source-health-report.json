@@ -5,9 +5,9 @@
   },
   "repaired": [],
   "unresolved": [],
-  "date": "2026-11-29T15:26:28.029744+00:00",
-  "inputApps": 5078,
-  "outputApps": 5101,
+  "date": "2026-11-29T20:34:25.041669+00:00",
+  "inputApps": 5101,
+  "outputApps": 5112,
   "preservedApps": 49,
   "recoveredPublishedSource": false,
   "removedApps": 113,
@@ -19,7 +19,7 @@
     "sources": [
       {
         "source": "https://repository.apptesters.org",
-        "apps": 10503,
+        "apps": 10504,
         "error": null
       },
       {
@@ -64,7 +64,7 @@
       },
       {
         "source": "https://apps.nabzclan.vip/repos/altstore.php",
-        "apps": 248,
+        "apps": 258,
         "error": null
       },
       {
@@ -183,8 +183,8 @@
         "error": null
       }
     ],
-    "inputRecords": 25425,
-    "outputApps": 6062,
+    "inputRecords": 25436,
+    "outputApps": 6072,
     "rejectedRecords": 202
   },
   "deduplication": {
@@ -451,7 +451,7 @@
       }
     ],
     "mirrors": {
-      "removedMirrors": 823
+      "removedMirrors": 822
     }
   },
   "blockedFamilies": {
