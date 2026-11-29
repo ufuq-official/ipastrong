@@ -1,11 +1,13 @@
 import http from 'node:http';
-import { mkdtemp, rm, writeFile, readFile } from 'node:fs/promises';
+import { mkdtemp, rm, writeFile, stat } from 'node:fs/promises';
+import { createReadStream } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { parseMultipart } from './multipart.mjs';
 import { readBody } from './http-body.mjs';
-import { runZsign } from './zsign.mjs';
+import { runZsign, checkCert } from './zsign.mjs';
+import { zsignOptions, injectArgs } from './options.mjs';
 import { buildManifest } from './manifest.mjs';
 import { publicHttpsURL } from './safe-url.mjs';
 
@@ -28,7 +30,7 @@ export async function handleSign(req, res) {
   let dir;
   try {
     const body = await readBody(req, MAX_BODY);
-    const { fields, files } = parseMultipart(body, req.headers['content-type']);
+    const { fields, files, lists } = parseMultipart(body, req.headers['content-type']);
     if (!files.p12 || !files.profile) return json(res, 400, { ok: false, reason: 'missing_files' });
     if (!files.ipa && !fields.ipaUrl) return json(res, 400, { ok: false, reason: 'missing_files' });
     const bundleId = String(fields.bundleId || '').trim();
@@ -56,8 +58,18 @@ export async function handleSign(req, res) {
     }
     await Promise.all([writeFile(ipaPath, ipaBytes), writeFile(p12Path, files.p12.data), writeFile(profilePath, files.profile.data)]);
 
+    /* خيارات التعديل: معرف/اسم/إصدار جديد، مشاركة الملفات، حذف الإضافات... + حقن dylib/deb + أيقونة */
+    let opts, extra;
     try {
-      await runZsign({ ipa: ipaPath, p12: p12Path, password, profile: profilePath, out: outPath });
+      opts = zsignOptions(fields);
+      extra = [...opts.extra, ...await injectArgs(lists.dylib || [], dir, opts.weak)];
+      if (files.icon?.data?.length) { const iconPath = path.join(dir, 'icon.png'); await writeFile(iconPath, files.icon.data); extra.push('-I', iconPath); }
+    } catch (e) {
+      if (e?.code === 'bad_option') return json(res, 400, { ok: false, reason: e.reason });
+      throw e;
+    }
+    try {
+      await runZsign({ ipa: ipaPath, p12: p12Path, password, profile: profilePath, out: outPath, extra });
     } catch {
       return json(res, 422, { ok: false, reason: 'sign_failed' });
     } finally {
@@ -66,11 +78,12 @@ export async function handleSign(req, res) {
       await rm(ipaPath, { force: true }).catch(() => {});
       await rm(profilePath, { force: true }).catch(() => {});
     }
-    const signed = await readFile(outPath).catch(() => null);
-    if (!signed) return json(res, 500, { ok: false, reason: 'no_output' });
+    const signed = await stat(outPath).catch(() => null);
+    if (!signed || !signed.size) return json(res, 500, { ok: false, reason: 'no_output' });
 
     const id = crypto.randomBytes(16).toString('hex');
-    pending.set(id, { dir, ipaPath: outPath, bundleId, version, title, expires: Date.now() + TTL_MS, used: 0 });
+    /* المانيفست لازم يطابق المعرف والاسم الجديدين، وإلا iOS يرفض التثبيت */
+    pending.set(id, { dir, ipaPath: outPath, bundleId: opts.newId || bundleId, version: opts.newVersion || version, title: opts.newName || title, expires: Date.now() + TTL_MS, used: 0 });
     dir = null; // لا تُحذف في finally بعد تسجيلها للتنزيل
     return json(res, 200, { ok: true, manifestURL: `${baseURL(req)}/m/${id}.plist`, expiresInSec: TTL_MS / 1000 });
   } catch (err) {
@@ -94,13 +107,36 @@ export function serveManifest(req, res, id) {
 export async function serveDownload(req, res, id) {
   const e = pending.get(id);
   if (!e || Date.now() > e.expires) { res.writeHead(404); return res.end(); }
-  const data = await readFile(e.ipaPath).catch(() => null);
-  if (!data) { res.writeHead(404); return res.end(); }
-  res.writeHead(200, { 'content-type': 'application/octet-stream', 'content-length': data.length });
-  res.end(data);
+  const info = await stat(e.ipaPath).catch(() => null);
+  if (!info) { res.writeHead(404); return res.end(); }
+  /* بث الملف بدل تحميله كامل بالذاكرة: أسرع وأخف على السيرفر */
+  res.writeHead(200, { 'content-type': 'application/octet-stream', 'content-length': info.size });
+  await new Promise(done => { const st = createReadStream(e.ipaPath); st.on('error', () => { res.destroy(); done(); }); res.on('close', done); st.pipe(res); });
   e.used++;
   if (e.used >= 2) { pending.delete(id); rm(e.dir, { recursive: true, force: true }).catch(() => {}); }
 }
+
+/* فحص الشهادة (هل ألغتها Apple؟). الملفات تنحذف فوراً بعد الفحص. */
+export async function handleCheck(req, res) {
+  let dir;
+  try {
+    const body = await readBody(req, 5 * 1024 * 1024);
+    const { fields, files } = parseMultipart(body, req.headers['content-type']);
+    if (!files.p12 || !files.profile) return json(res, 400, { ok: false, reason: 'missing_files' });
+    dir = await mkdtemp(path.join(tmpdir(), 'check-'));
+    const p12 = path.join(dir, 'c.p12'), profile = path.join(dir, 'p.mobileprovision');
+    await Promise.all([writeFile(p12, files.p12.data), writeFile(profile, files.profile.data)]);
+    const r = await checkCert({ p12, password: fields.password || '', profile });
+    return json(res, 200, { ok: true, ...r });
+  } catch (err) {
+    if (err?.code === 'too_large') return json(res, 413, { ok: false, reason: 'file_too_large' });
+    return json(res, 500, { ok: false, reason: 'server_error' });
+  } finally {
+    if (dir) await rm(dir, { recursive: true, force: true }).catch(() => {});
+  }
+}
+
+export const CAPABILITIES = { ok: true, version: 2, options: ['newBundleId', 'newName', 'newVersion', 'minOS', 'enableDocs', 'rmExtensions', 'rmWatch', 'rmUISD', 'rmProvision', 'weak', 'dylib', 'deb', 'icon', 'check'] };
 
 export function createServer() {
   return http.createServer(async (req, res) => {
@@ -109,6 +145,8 @@ export function createServer() {
     if (req.method === 'POST' && url.pathname === '/sign') return handleSign(req, res);
     const m = /^\/m\/([0-9a-f]{32})\.plist$/.exec(url.pathname); if (m) return serveManifest(req, res, m[1]);
     const d = /^\/dl\/([0-9a-f]{32})\/app\.ipa$/.exec(url.pathname); if (d) return serveDownload(req, res, d[1]);
+    if (req.method === 'POST' && url.pathname === '/check') return handleCheck(req, res);
+    if (url.pathname === '/capabilities') return json(res, 200, CAPABILITIES);
     if (url.pathname === '/healthz') { res.writeHead(200); return res.end('ok'); }
     res.writeHead(404); res.end();
   });

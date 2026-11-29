@@ -98,3 +98,44 @@ test('ipaUrl path rejects private/unsafe URLs without touching the network', asy
     assert.equal(r.status, 400); assert.equal(JSON.parse(r.body).reason, 'bad_ipa_url');
   } finally { server.close(); }
 });
+
+test('edit options reach zsign and the manifest uses the new bundle id', async () => {
+  const log = (await import('node:os')).tmpdir() + '/fake-zsign-' + Date.now() + '.json';
+  process.env.FAKE_ZSIGN_LOG = log;
+  const server = await listen();
+  try {
+    const r = await post(server, '/sign', [...parts(),
+      { name: 'newBundleId', value: 'com.example.app.c1' }, { name: 'newName', value: 'نسخة ٢' }, { name: 'newVersion', value: '9.9' },
+      { name: 'enableDocs', value: '1' }, { name: 'rmWatch', value: '1' }, { name: 'rmExtensions', value: '0' },
+      { name: 'dylib', filename: 'a.dylib', value: Buffer.from('X') }, { name: 'dylib', filename: 'b.dylib', value: Buffer.from('Y') }]);
+    assert.equal(r.status, 200);
+    const args = JSON.parse(await readFile(log, 'utf8'));
+    for (const f of ['-b', '-n', '-r', '-S', '-W']) assert.ok(args.includes(f), f);
+    assert.ok(!args.includes('-E'));
+    assert.equal(args.filter(x => x === '-l').length, 2);
+    const id = /\/m\/([0-9a-f]{32})\.plist/.exec(JSON.parse(r.body).manifestURL)[1];
+    const m = (await get(server, `/m/${id}.plist`)).body.toString();
+    assert.match(m, /com\.example\.app\.c1/); assert.match(m, /9\.9/);
+  } finally { server.close(); delete process.env.FAKE_ZSIGN_LOG; }
+});
+
+test('unsafe option values are rejected before zsign runs', async () => {
+  const server = await listen();
+  try {
+    const r = await post(server, '/sign', [...parts(), { name: 'newBundleId', value: 'com.x; rm -rf /' }]);
+    assert.equal(r.status, 400); assert.equal(JSON.parse(r.body).reason, 'bad_bundle_id');
+    const r2 = await post(server, '/sign', [...parts(), { name: 'dylib', filename: 'evil.sh', value: Buffer.from('x') }]);
+    assert.equal(r2.status, 400);
+  } finally { server.close(); }
+});
+
+test('certificate check returns OCSP status', async () => {
+  const server = await listen();
+  try {
+    const r = await post(server, '/check', parts().filter(p => ['p12', 'profile', 'password'].includes(p.name)));
+    const j = JSON.parse(r.body);
+    assert.equal(r.status, 200); assert.equal(j.status, 'valid'); assert.equal(j.team, 'ABCDE12345');
+    const caps = JSON.parse((await get(server, '/capabilities')).body);
+    assert.equal(caps.version, 2);
+  } finally { server.close(); }
+});
